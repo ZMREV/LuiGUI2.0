@@ -82,9 +82,10 @@ namespace LuiGUI
         public MainWindow()
         {
             InitializeComponent();
+            InitEditor(); InitWorkspace();
 
             // Set default background for Canvas
-            HudCanvas.Background = new ImageBrush(new BitmapImage(new Uri(@"pack://application:,,,/luigui_bg.png", UriKind.Absolute)));
+            HudCanvas.Background = new SolidColorBrush(Color.FromRgb(40,43,54));
         }
 
         /// <summary>
@@ -94,12 +95,6 @@ namespace LuiGUI
         /// <param name="e"></param>
         private void OpenPSDMenu_Click(object sender, RoutedEventArgs e)
         {
-            // Check if we already have loaded a PSD File
-            if(psdFile != null)
-            {
-                MessageBox.Show("We already have a PSD loaded");
-                return;
-            }
             // TODO: Change text etc
             // Setup filters etc
             openFileDialog = new OpenFileDialog()
@@ -111,8 +106,10 @@ namespace LuiGUI
 
             if (openFileDialog.ShowDialog() == true)
             {
+                if(HudItemList.Items.Count!=0 || DirtyDraft)NewDocument(null,null);
                 // Read the PSD File
                 psdFile = new PsdFile().Load(openFileDialog.FileName);
+                FileLabel.Text=System.IO.Path.GetFileName(openFileDialog.FileName);
 
                 // Reverse  the layers, so we have them in the same order as PS
                 List<Layer> reverseLayers = psdFile.Layers.ToList();
@@ -145,7 +142,7 @@ namespace LuiGUI
                             Fill = new ImageBrush(bmpSrc),
                             Opacity = PSDUtil.CalculateOpacity(layer.Opacity),
                             StrokeThickness = 0,
-                            Stroke = Brushes.Orange
+                            Stroke = (Brush)FindResource("BorderBrush")
                         };
 
                         // Add it to our Canvas
@@ -181,6 +178,7 @@ namespace LuiGUI
 
                         // Add it to the list
                         HudItemList.Items.Add(lvi);
+                        WireLayer(lvi);
                     }
                 }
 
@@ -212,12 +210,15 @@ namespace LuiGUI
 
             // Update our selected PreviewImage
             selectedPreviewImage = previewImage;
+            if(e!=null&&!picking)ResetPicked(hudElem);
+            else UpdateHandles();
             selectedPreviewImage.StrokeThickness = 1;
 
             // Get our offsets
             double canvasX = Canvas.GetLeft(previewImage);
             double canvasY = Canvas.GetTop(previewImage);
 
+            Dimensions.Text = $"X  {canvasX:0.#}    Y  {canvasY:0.#}     •    {previewImage.Width:0.#} × {previewImage.Height:0.#}\nOpacity  {previewImage.Opacity:0%}";
             // Set our calculated Lui offsets
             LeftOffsetTxtBox.Text = LuiUtil.CalculateLeftOffsetValue(hudElem.LeftAnchor, hudElem.RightAnchor, canvasX).ToString();
             RightOffsetTxtBox.Text = LuiUtil.CalculateRightOffsetValue(hudElem.LeftAnchor, hudElem.RightAnchor, canvasX, previewImage.Width).ToString();
@@ -238,11 +239,11 @@ namespace LuiGUI
 
             // Update our Text part
             IsTextCheckBox.IsChecked = (selectedHudElem.IsText) ? true : false;
-            HasTextPanel.Visibility = (selectedHudElem.IsText) ? Visibility.Visible : Visibility.Hidden;
+            HasTextPanel.Visibility = (selectedHudElem.IsText) ? Visibility.Visible : Visibility.Collapsed;
             FontTextBox.Text = selectedHudElem.Text;
             FontComboBox.Text = selectedHudElem.FontName;
 
-            Console.WriteLine(string.Format("Selected Layer: {0}", listViewItem.Content));
+            RefreshRole(hudElem);
         }
 
         /// <summary>
@@ -263,7 +264,7 @@ namespace LuiGUI
         /// <param name="e"></param>
         private void ExitMenu_Click(object sender, RoutedEventArgs e)
         {
-            Environment.Exit(0);
+            Close();
         }
 
         /// <summary>
@@ -357,9 +358,9 @@ namespace LuiGUI
         /// <param name="e"></param>
         private void LoadLayerSettingsMenu_Click(object sender, RoutedEventArgs e)
         {
-            if(psdFile == null)
+            if(HudItemList.Items.Count == 0)
             {
-                MessageBox.Show("No PSD Loaded");
+                MessageBox.Show("Add PNG layers or open a PSD first.");
                 return;
             }
 
@@ -398,6 +399,11 @@ namespace LuiGUI
                             oldHudELem.TopAnchor = hudElem.TopAnchor;
                             oldHudELem.BottomAnchor = hudElem.BottomAnchor;
                             oldHudELem.IsText = hudElem.IsText;
+                            oldHudELem.ElementRole = hudElem.ElementRole;
+                            oldHudELem.Round = hudElem.Round;
+                            oldHudELem.FadeOut=hudElem.FadeOut;oldHudELem.HoldSeconds=hudElem.HoldSeconds;oldHudELem.FadeSeconds=hudElem.FadeSeconds;
+                            oldHudELem.UseTint=hudElem.UseTint;oldHudELem.Tint=hudElem.Tint;
+                            RefreshRole(oldHudELem);
                             oldHudELem.Text = hudElem.Text;
                             oldHudELem.FontName = hudElem.FontName;
                             oldHudELem.FontFile = hudElem.FontFile;
@@ -435,6 +441,8 @@ namespace LuiGUI
                 {
                     case "ElementNameTxtBox":
                         selectedHudElem.ElemName = txtBox.Text;
+                        if(IsRound(selectedHudElem)&&RoundLuaName.Text!=txtBox.Text)
+                            RoundLuaName.Text=txtBox.Text;
                         break;
                     case "ImageNameTxtBox":
                         selectedHudElem.ImageName = txtBox.Text;
@@ -478,7 +486,7 @@ namespace LuiGUI
                 bitmap.EndInit();
 
                 // Set the Background
-                HudCanvas.Background = new ImageBrush(bitmap);
+                HudCanvas.Background = new ImageBrush(bitmap); backgroundChosen=true; EmptyHint.Visibility=Visibility.Collapsed;
 
             }
         }
@@ -490,7 +498,11 @@ namespace LuiGUI
         /// <param name="e"></param>
         private void NewMenu_Click(object sender, RoutedEventArgs e)
         {
+            if(!restoring){parentId=null;states.Clear();stepIndex=-1;lastKey=null;HistoryList.Items.Clear();}
+            FileLabel.Text="Untitled";if(!restoring)FileLabel.ToolTip=null;
+            ZoomFit(this,null);
             // Clear our ListView, Canvas, Images
+            foreach(ListViewItem item in HudItemList.Items) ((HudElem)item.Tag).Image?.Dispose();
             HudItemList.Items.Clear();
             HudCanvas.Children.Clear();
 
@@ -507,16 +519,28 @@ namespace LuiGUI
         /// <param name="e"></param>
         private void GenerateLuaMenu_Click(object sender, RoutedEventArgs e)
         {
-            if(psdFile == null)
+            string output = RenderLua();
+            // See if the Output Window is still active
+            if (luaOutputWindow == null || !luaOutputWindow.IsActive)
             {
-                MessageBox.Show("Nothing to generate");
-                return;
+                // Create new Output Window and update the Text
+                luaOutputWindow = new LuaOutputWindow();
+                luaOutputWindow.LuaOutputText.Text = output;
+                luaOutputWindow.Show();
             }
+            else
+            {
+                // Just update the Text
+                luaOutputWindow.LuaOutputText.Text = output;
+            }
+        }
 
+        private string RenderLua()
+        {
             StringBuilder sb = new StringBuilder();
 
             // Reverse the list, so the Z Order is correct
-            List<ListViewItem> hudItems = HudItemList.Items.Cast<ListViewItem>().ToList();
+            List<ListViewItem> hudItems = ExportLayers.ToList();
             hudItems.Reverse();
 
             foreach (ListViewItem listViewItem in hudItems)
@@ -552,8 +576,9 @@ namespace LuiGUI
 
                     sb.AppendLine(string.Format("{0}:setTTF(\"fonts/{1}\")", hudElem.ElemName, hudElem.FontFile));
 
-                    sb.AppendLine(string.Format("{0}:setText(\"{1}\")", hudElem.ElemName, hudElem.Text));
+                    sb.AppendLine(string.Format("{0}:setText(\"{1}\")", hudElem.ElemName, (hudElem.Text??"").Replace("\\","\\\\").Replace("\"","\\\"").Replace("\n","\\n").Replace("\r","\\r")));
 
+                    if(hudElem.UseTint){var c=ColorOf(hudElem);sb.AppendLine(hudElem.ElemName+":setRGB("+Num(c.R/255.0)+", "+Num(c.G/255.0)+", "+Num(c.B/255.0)+")");}
                     sb.AppendLine(string.Format("{0}:setAlpha({1})", hudElem.ElemName, hudElem.Alpha.ToString()));
 
                     sb.AppendLine(string.Format("{0}:addElement({1})", "Elem", hudElem.ElemName));
@@ -576,27 +601,17 @@ namespace LuiGUI
 
                     sb.AppendLine(string.Format("{0}:setImage(RegisterImage(\"{1}\"))", hudElem.ElemName, hudElem.ImageName));
 
+                    if(hudElem.UseTint){var c=ColorOf(hudElem);sb.AppendLine(hudElem.ElemName+":setRGB("+Num(c.R/255.0)+", "+Num(c.G/255.0)+", "+Num(c.B/255.0)+")");}
                     sb.AppendLine(string.Format("{0}:setAlpha({1})", hudElem.ElemName, hudElem.Alpha.ToString()));
 
                     sb.AppendLine(string.Format("{0}:addElement({1})", "Elem", hudElem.ElemName));
 
                     sb.AppendLine("");
                 }
+                if(hudElem.Rotation!=0)sb.AppendLine(hudElem.ElemName+":setZRot("+Num(hudElem.Rotation)+")");
             }
 
-            // See if the Output Window is still active
-            if (luaOutputWindow == null || !luaOutputWindow.IsActive)
-            {
-                // Create new Output Window and update the Text
-                luaOutputWindow = new LuaOutputWindow();
-                luaOutputWindow.LuaOutputText.Text = sb.ToString();
-                luaOutputWindow.Show();
-            }
-            else
-            {
-                // Just update the Text
-                luaOutputWindow.LuaOutputText.Text = sb.ToString();
-            }
+            return sb.ToString();
         }
 
         /// <summary>
@@ -625,7 +640,7 @@ namespace LuiGUI
                             var hudElem = (HudElem)lvi.Tag;
 
                             // We don't need to export Text as an Image
-                            if (hudElem.IsText)
+                            if (hudElem.IsText || hudElem.Placeholder==true || hudElem.EditorOnly)
                                 continue;
 
                             // Get our Image Name
@@ -645,8 +660,12 @@ namespace LuiGUI
                                 format = System.Drawing.Imaging.ImageFormat.Tiff;
                             }
 
+                            if (String.IsNullOrWhiteSpace(imageName) || imageName.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0) {
+                                MessageBox.Show("Choose a valid export filename for " + hudElem.PSDLayerName);
+                                return;
+                            }
                             // Save the image to png
-                            hudElem.Image.Save(System.IO.Path.Combine(dialog.FileName, imageName + extension), format);
+                            hudElem.ExportImage(System.IO.Path.Combine(dialog.FileName, imageName + extension), format);
                         }
                         // Let the user know the export is done
                         MessageBox.Show("Export done");
@@ -768,7 +787,8 @@ namespace LuiGUI
             if(selectedHudElem != null)
             {
                 selectedHudElem.IsText = (checkBox.IsChecked == true) ? true : false;
-                HasTextPanel.Visibility = (checkBox.IsChecked == true) ? Visibility.Visible : Visibility.Hidden;
+                RefreshRole(selectedHudElem);
+                HasTextPanel.Visibility = (checkBox.IsChecked == true) ? Visibility.Visible : Visibility.Collapsed;
             }
         }
 
@@ -783,7 +803,8 @@ namespace LuiGUI
 
             if(selectedHudElem != null)
             {
-                selectedHudElem.Text = textBox.Text;
+                selectedHudElem.Text = textBox.Text;QueueList();
+                if(selectedHudElem.IsText)RefreshRole(selectedHudElem);
             }
         }
 
@@ -810,18 +831,36 @@ namespace LuiGUI
         /// <param name="e"></param>
         private void GenerateZoneMenu_Click(object sender, RoutedEventArgs e)
         {
-            if (psdFile == null)
+            if (HudItemList.Items.Count == 0)
             {
                 MessageBox.Show("Nothing to generate");
                 return;
             }
 
+            string output = RenderZone();
+            // See if the Output Window is still active
+            if (zoneOutputWindow == null || !zoneOutputWindow.IsActive)
+            {
+                // Create new Output Window and update the Text
+                zoneOutputWindow = new ZoneOutputWindow();
+                zoneOutputWindow.ZoneOutputText.Text = output;
+                zoneOutputWindow.Show();
+            }
+            else
+            {
+                // Just update the Text
+                zoneOutputWindow.ZoneOutputText.Text = output;
+            }
+        }
+
+        private string RenderZone()
+        {
             StringBuilder sb = new StringBuilder();
             HashSet<string> fonts = new HashSet<string>();
             HashSet<string> images = new HashSet<string>();
 
             // Reverse the list, so the Z Order is correct
-            List<ListViewItem> hudItems = HudItemList.Items.Cast<ListViewItem>().ToList();
+            List<ListViewItem> hudItems = ExportLayers.ToList();
             hudItems.Reverse();
 
             foreach (ListViewItem listViewItem in hudItems)
@@ -859,19 +898,7 @@ namespace LuiGUI
                 }
             }
 
-            // See if the Output Window is still active
-            if (zoneOutputWindow == null || !zoneOutputWindow.IsActive)
-            {
-                // Create new Output Window and update the Text
-                zoneOutputWindow = new ZoneOutputWindow();
-                zoneOutputWindow.ZoneOutputText.Text = sb.ToString();
-                zoneOutputWindow.Show();
-            }
-            else
-            {
-                // Just update the Text
-                zoneOutputWindow.ZoneOutputText.Text = sb.ToString();
-            }
+            return sb.ToString();
         }
 
         /// <summary>
@@ -887,3 +914,5 @@ namespace LuiGUI
         }
     }
 }
+
+

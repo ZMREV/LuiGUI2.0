@@ -1,4 +1,4 @@
-﻿#region copyright
+#region copyright
 // LuiGUI - PSD to Lui made easier
 // Copyright (c) 2019 Ardivee
 //
@@ -30,5 +30,17 @@ namespace LuiGUI
     /// </summary>
     public partial class App : Application
     {
+        static App()
+        {
+            AppDomain.CurrentDomain.AssemblyResolve += (sender, args) => {
+                var name = new System.Reflection.AssemblyName(args.Name).Name;
+                if (name != "MoonSharp.Interpreter" && name != "Newtonsoft.Json" && name != "System.Drawing.PSD") return null;
+                using (var input = typeof(App).Assembly.GetManifestResourceStream(name + ".dll"))
+                using (var buffer = new System.IO.MemoryStream()) {
+                    input.CopyTo(buffer);
+                    return System.Reflection.Assembly.Load(buffer.ToArray());
+                }
+            };
+        }
     }
 }

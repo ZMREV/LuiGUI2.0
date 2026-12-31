@@ -1,0 +1,12 @@
+The following libraries are embedded in LuiGUI.exe. Their copyright holders retain all applicable rights.
+
+MoonSharp.Interpreter 2.0.0.0 — Marco Mastropaolo and contributors. BSD notices in MoonSharp-LICENSE.txt.
+https://github.com/moonsharp-devs/moonsharp/tree/v2.0.0.0
+
+Newtonsoft.Json 12.0.3 — James Newton-King. MIT notice in Newtonsoft.Json-LICENSE.txt.
+https://github.com/JamesNK/Newtonsoft.Json/tree/12.0.3
+
+System.Drawing.PSD 1.0.0.0 — Darren Horrocks. See System.Drawing.PSD-LICENSE.txt for the 2013 source header and bzPSD license.
+https://github.com/bizzehdee/bzPSD
+
+Support/Source.zip includes the editor source, its build project, the library binaries used in this build and upstream library source snapshots in LibrarySources.zip. The exact revision of the inherited PSD binary is unknown. The bzPSD snapshot is supplied for reference. The icon comes from the original LuiGUI project. Windows and the .NET Framework are separate system software.

@@ -1,0 +1,4 @@
+LuiGUI 2.0 Release
+Original copyright © 2019 Ardivee
+Original modifications copyright © 2026 ZMRev
+Modified 2026-12-31. GPL-3.0-or-later. See README.md and CHANGELOG.md.

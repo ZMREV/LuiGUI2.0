@@ -5,13 +5,84 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:LuiGUI"
         mc:Ignorable="d"
-        Background="{StaticResource BackgroundBrush}"
-        Title="LuiGUI" Height="920" Width="1600" ResizeMode="CanMinimize" Closed="Window_Closed" WindowStartupLocation="CenterScreen" Loaded="Window_Loaded" Icon="/LuiGUI;component/luigui_icon.ico">
-    <DockPanel>
-        <Menu DockPanel.Dock="Top">
+        Background="#121217" Foreground="#F1F1F5" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True"
+        Title="LuiGUI 2.0  •  HUD Editor" Width="1340" Height="840" MinWidth="940" MinHeight="600" Closed="Window_Closed" WindowStartupLocation="CenterScreen" Loaded="Window_Loaded" Icon="/LuiGUI;component/luigui_icon.ico">
+ <Window.Resources><BooleanToVisibilityConverter x:Key="SafeBool"/>
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="11"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+    <Grid Background="Transparent"><Track Name="PART_Track" IsDirectionReversed="True" Orientation="{TemplateBinding Orientation}">
+     <Track.DecreaseRepeatButton><RepeatButton Opacity="0" Command="ScrollBar.PageUpCommand" x:Name="Before"/></Track.DecreaseRepeatButton>
+     <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#626174" CornerRadius="3" Margin="3"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+     <Track.IncreaseRepeatButton><RepeatButton Opacity="0" Command="ScrollBar.PageDownCommand" x:Name="After"/></Track.IncreaseRepeatButton>
+    </Track></Grid>
+    <ControlTemplate.Triggers><Trigger Property="Orientation" Value="Horizontal">
+     <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+     <Setter TargetName="Before" Property="Command" Value="ScrollBar.PageLeftCommand"/>
+     <Setter TargetName="After" Property="Command" Value="ScrollBar.PageRightCommand"/>
+    </Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+   <Style.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter Property="Height" Value="11"/><Setter Property="Width" Value="Auto"/></Trigger></Style.Triggers>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#30303C"/><Setter Property="Foreground" Value="#F6F4FC"/>
+   <Setter Property="Padding" Value="11,6"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Face" CornerRadius="5" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#64426E"/><Setter Property="Foreground" Value="White"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".64"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".45"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Accent" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#EA00FF"/><Setter Property="Foreground" Value="#180E1E"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style x:Key="Heading" TargetType="TextBlock"><Setter Property="Foreground" Value="#BAB8CB"/><Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,14,0,8"/></Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Foreground" Value="#F4F2FB"/><Setter Property="Background" Value="#14141B"/><Setter Property="BorderBrush" Value="#393945"/>
+   <Setter Property="CaretBrush" Value="White"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="7,3"/><Setter Property="Height" Value="30"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+    <Border BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" CornerRadius="4"><ScrollViewer x:Name="PART_ContentHost"/></Border>
+   </ControlTemplate></Setter.Value></Setter>
+   <Style.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#EA00FF"/></Trigger></Style.Triggers>
+  </Style>
+  <Style TargetType="ListViewItem">
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListViewItem">
+    <Border x:Name="Row" Padding="8,6" Background="{TemplateBinding Background}" CornerRadius="4" BorderThickness="2,0,0,0" BorderBrush="Transparent" Margin="0,1">
+     <DockPanel><Border Background="#121218" CornerRadius="3" Width="30" Height="30" Margin="0,0,9,0"><Rectangle Margin="3" Fill="{Binding Tag.HudPreviewImage.Fill, RelativeSource={RelativeSource TemplatedParent}}"/></Border>
+      <TextBlock VerticalAlignment="Center" Foreground="#ECEAF3" TextTrimming="CharacterEllipsis" Text="{Binding Content,RelativeSource={RelativeSource TemplatedParent}}" ToolTip="{TemplateBinding Content}"/>
+     </DockPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#30303C"/></Trigger>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#422549"/><Setter TargetName="Row" Property="BorderBrush" Value="#EA00FF"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <DockPanel>
+  <Border DockPanel.Dock="Top" Background="#1D1D26" BorderBrush="#343441" BorderThickness="0,0,0,1" Padding="10,5">
+   <DockPanel>
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+<Button Content="▶  Simulate" Click="Simulate" Margin="0,0,6,0" ToolTip="Run Lua with simulated BO7 data"/>
+     <Button Content="&lt;/&gt; Lua" Click="ToggleCode" Margin="0,0,6,0" ToolTip="Show or hide Lua editor (F9)"/>
+     <Button Content="Open" Click="OpenHud" ToolTip="Open HUD project  Ctrl+O"/>
+     <Button Content="Save" Click="SaveHud" Margin="6,0,16,0" ToolTip="Save HUD project  Ctrl+S"/>
+     <Button Content="Export BO7 mod" Style="{StaticResource Accent}" Click="ExportMod" Padding="16,7"/>
+    </StackPanel>
+    <Image Source="/LuiGUI;component/luigui_icon.ico" Width="33" Height="33" Margin="0,0,9,0"/>
+    <TextBlock Text="LuiGUI 2.0" ToolTip="Original © 2019 Ardivee&#10;Modifications © 2026 ZMRev&#10;GPL v3 or later" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+    <Menu VerticalAlignment="Center">
             <MenuItem Header="_File">
-                <MenuItem Header="_New" Name="NewMenu" Click="NewMenu_Click" />
+                <MenuItem Header="_New" Name="NewMenu" Click="NewDocument" />
                 <MenuItem Header="_Open PSD" Name="OpenPSDMenu" Click="OpenPSDMenu_Click" />
+                <MenuItem Header="_Add PNG layers..." Click="AddPng" InputGestureText="Ctrl+I"/>
+                <MenuItem Header="Open HUD project..." Click="OpenHud" InputGestureText="Ctrl+O"/>
+                <MenuItem Header="Save HUD project" Click="SaveHud" InputGestureText="Ctrl+S"/>
+                <MenuItem Header="Save Project As..." Click="SaveHudAs" InputGestureText="Ctrl+Shift+S"/>
+                <Separator />
                 <MenuItem Header="_Load Layer Settings" Name="LoadLayerSettingsMenu" Click="LoadLayerSettingsMenu_Click" />
                 <MenuItem Header="_Save Layer Settings" Name="SaveLayerSettingsMenu" Click="SaveLayerSettingsMenu_Click" />
                 <MenuItem Header="_Export Images" Name="ExportImagesMenu" Click="ExportImagesMenu_Click" />
@@ -19,149 +90,335 @@
                 <MenuItem Header="_Exit" Name="ExitMenu" Click="ExitMenu_Click" />
             </MenuItem>
             <MenuItem Header="_Edit">
+                <MenuItem Header="Undo" Click="UndoEdit" InputGestureText="Ctrl+Z"/>
+                <MenuItem Header="Redo" Click="RedoEdit" InputGestureText="Ctrl+Y"/>
+                <MenuItem Header="Layer position and size..." Click="EditBounds" InputGestureText="Ctrl+E"/>
+                <MenuItem Header="Copy layers" Click="CopyLayers" InputGestureText="Ctrl+C"/>
+                <MenuItem Header="Paste layers..." Click="PasteLayers" InputGestureText="Ctrl+V"/>
+                <MenuItem Header="Duplicate layer" Click="DuplicateLayer" InputGestureText="Ctrl+Shift+D"/>
+                <MenuItem Header="Group layers" Click="GroupPicked" InputGestureText="Ctrl+G"/>
+                <MenuItem Header="Ungroup layers" Click="UngroupPicked" InputGestureText="Ctrl+Shift+G"/>
+                <MenuItem Header="Move layer up" Click="MoveUp"/>
+                <MenuItem Header="Move layer down" Click="MoveDown"/>
+                <MenuItem Header="Delete selected layers" InputGestureText="Delete" Click="RemoveLayer"/>
+                <Separator/>
                 <MenuItem Header="_Change Background" Name="ChangeBackgroundMenu" Click="ChangeBackgroundMenu_Click" />
                 <MenuItem Header="_Settings" Name="SettingsMenu" Click="SettingsMenu_Click" />
             </MenuItem>
+            <MenuItem Header="_View" SubmenuOpened="ShowPanelStates">
+             <MenuItem Name="ObjectsMenu" Header="Objects" Click="ToggleObjects"/>
+             <MenuItem Header="Tools" Tag="ToolPane" Click="TogglePane" InputGestureText="F5"/>
+             <MenuItem Header="History" Tag="HistoryPane" Click="TogglePane" InputGestureText="F6"/>
+             <MenuItem Header="Layers" Tag="LayerPane" Click="TogglePane" InputGestureText="F7"/>
+             <MenuItem Header="Groups" Tag="GroupPane" Click="TogglePane"/>
+             <MenuItem Header="Colors" Tag="ColorPane" Click="TogglePane" InputGestureText="F8"/>
+             <MenuItem Header="Lua editor" Tag="CodePane" Click="ToggleCode" InputGestureText="F9"/>
+             <MenuItem Header="Properties" Tag="PropertyPane" Click="TogglePane" InputGestureText="F10"/>
+             <MenuItem Header="Reset workspace" Click="ResetPanes"/>
+             <MenuItem Header="Fit canvas" Click="ZoomFit"/>
+            </MenuItem>
             <MenuItem Header="_Generate">
-                <MenuItem Header="_Lua" Name="GenerateLuaMenu" Click="GenerateLuaMenu_Click" />
+                <MenuItem Header="Edit BO7 Lua and export..." Click="EditBO7"/><MenuItem Header="BO7 HUD mod..." Click="ExportMod"/><MenuItem Header="_Lua" Name="GenerateLuaMenu" Click="GenerateLuaMenu_Click" />
                 <MenuItem Header="_Zone" Name="GenerateZoneMenu" Click="GenerateZoneMenu_Click" />
             </MenuItem>
             <MenuItem Header="_About" Name="AboutMenu" Click="AboutMenu_Click" />
         </Menu>
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1282"></ColumnDefinition>
-                <ColumnDefinition></ColumnDefinition>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="722"></RowDefinition>
-                <RowDefinition></RowDefinition>
-            </Grid.RowDefinitions>
-            <Border Grid.Row="0" Grid.Column="0" BorderThickness="1" BorderBrush="Orange" Width="1282" Height="722">
-                <Canvas x:Name="HudCanvas" Background="Transparent" Width="1280" Height="720"/>
-            </Border>
-            <Border Grid.Row="0" Grid.Column="1" BorderThickness="1" BorderBrush="Orange" Margin="10,0,0,0">
-                <ListView x:Name="HudItemList" SelectionMode="Single">
-
-                </ListView>
-            </Border>
-            <StackPanel Grid.Row="1" Grid.Column="0" Margin="5,5,0,0" Orientation="Horizontal">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition></ColumnDefinition>
-                            <ColumnDefinition></ColumnDefinition>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Orientation="Vertical" Grid.Column="0">
-                            <CheckBox Content="Left Anchor" Height="26" x:Name="LeftAnchorCheckBox" VerticalContentAlignment="Center" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked" />
-                            <CheckBox Content="Right Anchor" Height="26" VerticalContentAlignment="Center" x:Name="RightAnchorCheckBox" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked" Margin="0,5,0,0" />
-                        </StackPanel>
-                        
-                        <StackPanel Grid.Column="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition></ColumnDefinition>
-                                    <ColumnDefinition></ColumnDefinition>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0">
-                                    <Label Content="Left"  />
-                                    <Label  Content="Right" Margin="0,5,0,0" />
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="1">
-                                    <TextBox Text="0" Height="26" VerticalContentAlignment="Center" x:Name="LeftOffsetTxtBox" IsReadOnly="True" Width="50" HorizontalAlignment="Right" />
-                                    <TextBox Text="0" Height="26" VerticalContentAlignment="Center" x:Name="RightOffsetTxtBox" IsReadOnly="True" Width="50" HorizontalAlignment="Right" Margin="0,5,0,0" />
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Grid>
-                    
-                    <Border BorderThickness="0,1,0,0" BorderBrush="DimGray" Margin="0,6,0,5" />
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition></ColumnDefinition>
-                            <ColumnDefinition></ColumnDefinition>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Orientation="Vertical" Grid.Column="0">
-                            <CheckBox Content="Top Anchor" Height="26" x:Name="TopAnchorCheckBox" VerticalContentAlignment="Center" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked" />
-                            <CheckBox Content="Bottom Anchor" Height="26" VerticalContentAlignment="Center" x:Name="BottomAnchorCheckBox" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked" Margin="0,5,0,0" />
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition></ColumnDefinition>
-                                    <ColumnDefinition></ColumnDefinition>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0">
-                                    <Label Content="Top"  />
-                                    <Label  Content="Bottom" Margin="0,5,0,0" />
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="1">
-                                    <TextBox Text="0" Height="26" VerticalContentAlignment="Center" x:Name="TopOffsetTxtBox" IsReadOnly="True" Width="50" />
-                                    <TextBox Text="0" Height="26" VerticalContentAlignment="Center" x:Name="BottomOffsetTxtBox" IsReadOnly="True" Margin="0,5,0,0" />
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Grid>
-
-                    <!--
-                    <StackPanel Orientation="Horizontal">
-                        <CheckBox Content="Top Anchor" x:Name="TopAnchorCheckBox" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked" />
-                        <CheckBox Content="Bottom Anchor" x:Name="BottomAnchorCheckBox" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked" Margin="5,0,0,0" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                        <Label Content="Top" />
-                        <TextBox Text="0" VerticalContentAlignment="Center" x:Name="TopOffsetTxtBox" IsReadOnly="True" />
-                        <Label Content="Bottom" />
-                        <TextBox Text="0" VerticalContentAlignment="Center" x:Name="BottomOffsetTxtBox" IsReadOnly="True" />
-                    </StackPanel>-->
-                </StackPanel>
-                <Border Margin="5,0,0,5" BorderThickness="1,0,0,1" BorderBrush="DimGray" />
-                <StackPanel Margin="5,0,0,0">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition></ColumnDefinition>
-                            <ColumnDefinition></ColumnDefinition>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" Orientation="Vertical">
-                            <Label Content="Element Name" />
-                            <Label Margin="0,5,0,0" Content="Image Name" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Vertical">
-                            <TextBox Width="200" Height="26" VerticalContentAlignment="Center" x:Name="ElementNameTxtBox" TextChanged="TextBox_TextChanged" />
-                            <TextBox Width="200" Height="26" Margin="0,5,0,0" VerticalContentAlignment="Center" x:Name="ImageNameTxtBox" TextChanged="TextBox_TextChanged" />
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-                <Border Margin="10,0,0,5" BorderThickness="1,0,0,1" BorderBrush="DimGray" />
-                <StackPanel Margin="10,0,0,0">
-                    <CheckBox Content="Is Text?" x:Name="IsTextCheckBox" Checked="IsTextCheckBox_Checked" Unchecked="IsTextCheckBox_Checked" Margin="0,5,0,0" />
-                    <StackPanel Visibility="Hidden" x:Name="HasTextPanel">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition></ColumnDefinition>
-                                <ColumnDefinition></ColumnDefinition>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Orientation="Vertical" Margin="0,5,0,0">
-                                <Label Content="Text" />
-                                <Label Content="Font" Margin="0,5,0,0" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Vertical" Margin="0,5,0,0">
-                                <TextBox Height="26" Width="200" VerticalContentAlignment="Center" x:Name="FontTextBox" TextChanged="FontTextBox_TextChanged" />
-                                <ComboBox Height="26" x:Name="FontComboBox" SelectionChanged="FontComboBox_SelectionChanged" Margin="0,5,0,0" Width="200"/>
-                            </StackPanel>
-                        </Grid>
-                        
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
-        </Grid>
+   </DockPanel>
+  </Border>
+  <DockPanel DockPanel.Dock="Top" Background="#171720" LastChildFill="True">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="4">
+    <ComboBox Name="GameMode" Width="120" Margin="3" VerticalAlignment="Center" ToolTip="Game source for the native catalog"/>
+    <ComboBox Name="HudView" Width="162" Margin="3" VerticalAlignment="Center" ToolTip="Focus a HUD group in the editor. Simulation and export use all enabled layers."/>
+    <Button Content="Add bot" Click="AddEditorBot" ToolTip="Add a grouped preview teammate. Select a label to edit, or select the group and press Delete to remove." Margin="3"/>
+    <Button Content="Add backpack" Click="AddBackpack" ToolTip="Add the editable Royale preview to this HUD" Margin="3"/>
+    <Button Content="Native elements…" Click="BrowseNative" Margin="3"/>
+   </StackPanel>
+   <Button DockPanel.Dock="Left" Content="+" Click="NewDocument" ToolTip="New HUD (Ctrl+N)" Margin="6"/>
+   <ScrollViewer Name="TabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+    <StackPanel Name="DocStrip" Orientation="Horizontal"/>
+   </ScrollViewer>
+  </DockPanel>
+  <Border DockPanel.Dock="Bottom" Padding="14,7" Background="#1D1D26" BorderThickness="0,1,0,0" BorderBrush="#343441">
+   <DockPanel>
+    <TextBlock DockPanel.Dock="Right" Text="1280 × 720    /    16:9" Foreground="#C2BED0" FontSize="12"/>
+    <TextBlock Name="StatusLine" Text="Wheel to zoom    •    Middle-drag or Space + drag to pan    •    Alt bypasses snapping    •    Arrows to nudge" Foreground="#ABA9BF" FontSize="12"/>
+   </DockPanel>
+  </Border>
+  <DockPanel>
+   <Border DockPanel.Dock="Top" Padding="10,5" Background="#181820">
+    <DockPanel>
+     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+      <CheckBox Name="ShowEvents" IsChecked="True" Content="Events" ToolTip="Preview +10 and field upgrade ready" Click="PreviewEvents" VerticalAlignment="Center" Margin="0,0,6,0"/>
+      <CheckBox Content="Grid" VerticalAlignment="Center" Margin="0,0,5,0" x:Name="GridToggle" Checked="UpdateView" Unchecked="UpdateView"/>
+      <TextBox Name="GridSizeBox" Text="40" Width="46" Padding="4,2" TextAlignment="Center" ToolTip="Grid spacing in HUD pixels (2–640)" PreviewKeyDown="ViewKey" LostKeyboardFocus="CommitView" GotKeyboardFocus="SelectEntry"/>
+      <Button Content="Snap" Click="SnapMenu" Name="SnapButton" Width="80" Padding="3" Margin="6,0,10,0" FontSize="12" ToolTip="Choose grid and element snapping"/>
+      <Button Content="−" Click="ZoomOut" Padding="8,4" ToolTip="Zoom out"/>
+      <TextBox Name="ZoomLabel" Width="61" Padding="4,2" Margin="3,0" TextAlignment="Center" ToolTip="Type 5–1600% or use the wheel" PreviewKeyDown="ViewKey" LostKeyboardFocus="CommitView" GotKeyboardFocus="SelectEntry"/>
+      <Button Content="+" Click="ZoomIn" Padding="8,4" ToolTip="Zoom in"/>
+      <Button Content="Fit" Click="ZoomFit" Margin="6,0,0,0" Padding="8,4" ToolTip="Fit canvas and reset pan"/>
+     </StackPanel>
+     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+      <Button Content="↶" Click="UndoEdit" ToolTip="Undo (Ctrl+Z)" Margin="0,0,3,0"/>
+      <Button Content="↷" Click="RedoEdit" ToolTip="Redo (Ctrl+Y)" Margin="0,0,8,0"/>
+      <Button Content="Tools" Tag="ToolPane" Click="TogglePane" Margin="0,0,3,0"/>
+      <Button Content="History" Tag="HistoryPane" Click="TogglePane" Margin="0,0,3,0"/>
+      <Button Content="Layers" Tag="LayerPane" Click="TogglePane" Margin="0,0,3,0"/>
+      <Button Content="Groups" Tag="GroupPane" Click="TogglePane" Margin="0,0,3,0"/>
+      <Button Content="Colors" Tag="ColorPane" Click="TogglePane" Margin="0,0,3,0"/>
+      <Button Content="Properties" Tag="PropertyPane" Click="TogglePane" Margin="0,0,8,0"/>
+     </StackPanel>
+     <Button DockPanel.Dock="Left" HorizontalAlignment="Left" Content="Background…" Padding="6,4" Click="ChangeBackgroundMenu_Click"/>
+     <TextBlock x:Name="FileLabel" Margin="12,0" Foreground="#BCB8D0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Untitled"/>
     </DockPanel>
+   </Border>
+   <StackPanel Name="TransformBar" DockPanel.Dock="Top" Orientation="Horizontal" Background="#20202A" Height="38">
+    <Button Content="✥  Move" Tag="Move" Click="ToolClick" Margin="9,4,2,4"/>
+    <Button Content="↻  Rotate" Tag="Rotate" Click="ToolClick" Margin="2,4"/>
+    <Button Content="⤢  Resize" Tag="Resize" Click="ToolClick" Margin="2,4,12,4"/>
+    <StackPanel Name="TransformFields" Orientation="Horizontal"/>
+    <Button Content="Apply" Click="CommitTransform" Margin="3,4"/>
+    <Button Content="Reset angle" Click="ClearAngle" Margin="3,4"/>
+   </StackPanel>
+   <Grid Name="WorkArea">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="420"/><ColumnDefinition Width="Auto"/><ColumnDefinition x:Name="CodeWidth" Width="0"/></Grid.ColumnDefinitions>
+    <GridSplitter Name="CodeSplit" Grid.Column="1" Width="5" Visibility="Collapsed" Background="#565566" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"/>
+    <DockPanel Grid.Column="2" Name="CodePane" Visibility="Collapsed" Background="#181820" Margin="6">
+     <DockPanel DockPanel.Dock="Top" Margin="4,4,4,8">
+      <Button DockPanel.Dock="Right" Content="×" Click="ToggleCode" Padding="8,2"/>
+      <TextBlock Text="BO7 Lua" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBox Name="SlugBox" Text="my_zombies_hud" Width="165" Margin="10,0" ToolTip="Mod folder name"/>
+     </DockPanel>
+     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+      <Button Content="Live" Click="LiveMode" Padding="8,5"/>
+      <Button Content="Edit copy" Click="DraftMode" Margin="4,0" Padding="8,5"/>
+      <Button Content="Reset copy" Click="ResetDraft" Padding="8,5"/>
+      <Button Content="Export" Style="{StaticResource Accent}" Click="ExportPanel" Margin="4,0" Padding="9,5"/>
+     </WrapPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+      <Button DockPanel.Dock="Right" Content="Find" Click="FindLua"/>
+      <Button DockPanel.Dock="Right" Content="Layer" Click="JumpLayer" Margin="4,0"/>
+      <TextBox Name="FindBox" ToolTip="Search Lua" KeyDown="FindKey"/>
+     </DockPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+      <Button DockPanel.Dock="Right" Content="Pull Code" Click="PullCode" Padding="7,4" ToolTip="Inspect and restore local versions"/>
+      <Button DockPanel.Dock="Right" Content="Push Code" Click="PushCode" Padding="7,4" Margin="4,0" ToolTip="Save this Lua and layout to local history"/>
+      <TextBox Name="CommitNote" ToolTip="Optional version message" MaxLength="120"/>
+     </DockPanel>
+     <TextBlock DockPanel.Dock="Bottom" Name="CodeInfo" TextWrapping="Wrap" Padding="4,6" Foreground="#E6BCFA"/>
+     <TextBlock DockPanel.Dock="Bottom" Name="CursorInfo" Padding="4,3" Foreground="#BDCAD8" Background="#2B3139" FontSize="11"/>
+     <Grid ClipToBounds="True">
+      <TextBox Name="LiveCode" Style="{x:Null}" IsReadOnly="True"/>
+      <local:LuaInk x:Name="LiveInk" Visibility="{Binding Visibility, ElementName=LiveCode}"/>
+      <TextBox Name="DraftCode" Style="{x:Null}" Visibility="Collapsed"/>
+      <local:LuaInk x:Name="DraftInk" Visibility="{Binding Visibility, ElementName=DraftCode}"/>
+     </Grid>
+    </DockPanel>
+    <Grid ClipToBounds="True" Background="#222228">
+     <Grid.RowDefinitions><RowDefinition Height="19"/><RowDefinition/></Grid.RowDefinitions>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <TextBlock Text="px" FontSize="11" HorizontalAlignment="Center"/>
+     <Canvas x:Name="TopRule" Grid.Column="1" ClipToBounds="True"/>
+     <Canvas x:Name="LeftRule" Grid.Row="1" ClipToBounds="True"/>
+   <Canvas Grid.Row="1" Grid.Column="1" Background="#303035" Name="Viewport" ClipToBounds="True" Focusable="True" SizeChanged="UpdateView"
+           PreviewMouseWheel="ZoomWheel" PreviewMouseDown="PanStart" PreviewMouseMove="PanMove" PreviewMouseUp="PanEnd" LostMouseCapture="PanLost">
+    <Border Name="Stage" BorderBrush="#585568" BorderThickness="1">
+     <Grid Width="1280" Height="720" ClipToBounds="True">
+      <Grid.LayoutTransform><ScaleTransform x:Name="CanvasZoom"/></Grid.LayoutTransform>
+      <Border Name="SimBackdrop" Visibility="Collapsed" Background="{Binding Background,ElementName=HudCanvas}" IsHitTestVisible="False"/>
+      <Border Name="SimArt" IsHitTestVisible="False"/>
+      <Canvas x:Name="HudCanvas" Background="Transparent" Width="1280" Height="720"/>
+      <Canvas Name="SimSelection" IsHitTestVisible="False"/>
+      <Border Width="1152" Height="648" Visibility="{Binding IsChecked,ElementName=ShowSafe,Converter={StaticResource SafeBool}}" BorderBrush="#B8FFD276" BorderThickness="1" IsHitTestVisible="False"/>
+      <Border IsHitTestVisible="False" Name="GridLines" Visibility="Collapsed"/>
+      <Canvas IsHitTestVisible="False" Name="SnapGuides"/>
+      <Canvas IsHitTestVisible="False">
+       <Path Name="SelectionShape" Visibility="Collapsed" Fill="#394FBCFF" Stroke="White" StrokeDashArray="4 2"/>
+      </Canvas>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Name="EmptyHint">
+       <TextBlock Text="Drop PNG layers here" FontSize="31" HorizontalAlignment="Center" Foreground="White" FontWeight="SemiBold"/>
+       <TextBlock Text="Ctrl+I to add images    /    Ctrl+O to open a project" Margin="0,10,0,0" Foreground="#D3CFE0" FontSize="20"/>
+      </StackPanel>
+     </Grid>
+    </Border>
+   <Canvas Name="Handles"/>
+   </Canvas>
+   <Canvas Grid.Row="1" Grid.Column="1" ClipToBounds="True" x:Name="Palettes">
+    <Border x:Name="ToolPane" Width="204" Background="#202026" BorderBrush="#505058" BorderThickness="1" CornerRadius="5" PreviewMouseDown="RaisePane">
+      <DockPanel>
+       <DockPanel DockPanel.Dock="Top" Background="#18181E" Height="27">
+        <Button DockPanel.Dock="Right" Content="×" Tag="ToolPane" Click="TogglePane" Padding="8,1" Background="Transparent"/>
+        <TextBlock Text="Tools" Tag="ToolPane" FontSize="12" Foreground="#DCDCE4" Padding="9,5" Background="Transparent" Cursor="SizeAll" MouseLeftButtonDown="DragPane" MouseLeftButtonUp="DropPane" MouseMove="MovePane"/>
+       </DockPanel>
+       <DockPanel Margin="7">    <Button DockPanel.Dock="Top" Click="AddPng" Content="＋  Add PNG layers" Height="29" Background="#45304D" Foreground="#F6B3FF" Margin="0,0,0,5"/>
+    <Button DockPanel.Dock="Top" Click="AddStandard" Content="＋  Standard HUD elements" Height="28" Margin="0,0,0,5"/>
+    <Button DockPanel.Dock="Top" Click="AddValue" Content="＋  Text or live counter" Height="28" Margin="0,0,0,5"/>
+<UniformGrid Name="CanvasTools" Columns="3" Rows="2">
+<Button Content="Rectangle" FontSize="11" Padding="1,5" Tag="Rectangle" Click="ToolClick" ToolTip="Rectangle Select (S) - drag right to enclose or left to intersect"/>
+<Button Content="Ellipse" Padding="2,5" Tag="Ellipse" Click="ToolClick" ToolTip="Ellipse Select (E)"/>
+<Button Content="Lasso" Padding="2,5" Tag="Lasso" Click="ToolClick" ToolTip="Lasso Select (L)"/>
+<Button Content="Move" Tag="Move" Click="ToolClick" Padding="3,6"/><Button Content="Pan" Tag="Pan" Click="ToolClick" Padding="3,6"/><Button Content="Pick" Tag="Pick" Click="ToolClick" Padding="3,6" ToolTip="Sample a color from the canvas"/></UniformGrid></DockPanel>
+      </DockPanel>
+    </Border>
+    <Border x:Name="LayerPane" Width="248" Background="#202026" BorderBrush="#505058" BorderThickness="1" CornerRadius="5" PreviewMouseDown="RaisePane">
+      <DockPanel>
+       <DockPanel DockPanel.Dock="Top" Background="#18181E" Height="27">
+        <Button DockPanel.Dock="Right" Content="×" Tag="LayerPane" Click="TogglePane" Padding="8,1" Background="Transparent"/>
+        <TextBlock Text="Layers" Tag="LayerPane" FontSize="12" Foreground="#DCDCE4" Padding="9,5" Background="Transparent" Cursor="SizeAll" MouseLeftButtonDown="DragPane" MouseLeftButtonUp="DropPane" MouseMove="MovePane"/>
+       </DockPanel>
+       <DockPanel Margin="7">    <TextBlock Text="FILTER LAYERS" Foreground="#BBB7CA" FontSize="11" DockPanel.Dock="Top" Margin="2,1,0,5"/>
+    <TextBox x:Name="SearchLayers" DockPanel.Dock="Top" TextChanged="SearchChanged" ToolTip="Filter by layer name" Margin="0,0,0,8"/>
+    <UniformGrid DockPanel.Dock="Bottom" Rows="1" Margin="0,10">
+     <Button Click="MoveUp" Content="↑" ToolTip="Move forward" FontSize="15"/>
+     <Button Click="MoveDown" Content="↓" ToolTip="Move backward" Margin="4,0" FontSize="15"/>
+     <Button Click="DuplicateLayer" Content="Duplicate" ToolTip="Duplicate layer (Ctrl+Shift+D)" Padding="1,5" FontSize="11"/>
+     <Button Click="RemoveLayer" Content="Delete" ToolTip="Delete all selected layers (Delete)" Padding="3,6"/>
+    </UniformGrid>
+    <CheckBox x:Name="HideLayer" Content="Hide layer in editor" DockPanel.Dock="Bottom" Click="ToggleEditorVisibility" ToolTip="Hide the selected layers on this canvas only. Simulation and export stay enabled." Margin="2,5" IsEnabled="False"/>
+    <ListView x:Name="HudItemList" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent"/>
+</DockPanel>
+      </DockPanel>
+    </Border>
+    <Border x:Name="GroupPane" Width="205" Background="#202026" BorderBrush="#505058" BorderThickness="1" CornerRadius="5" PreviewMouseDown="RaisePane">
+     <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Background="#18181E" Height="27">
+       <Button DockPanel.Dock="Right" Content="&#215;" Tag="GroupPane" Click="TogglePane" Padding="8,1" Background="Transparent"/>
+       <TextBlock Text="Groups" Tag="GroupPane" FontSize="12" Foreground="#DCDCE4" Padding="9,5" Background="Transparent" Cursor="SizeAll" MouseLeftButtonDown="DragPane" MouseLeftButtonUp="DropPane" MouseMove="MovePane"/>
+      </DockPanel>
+      <UniformGrid DockPanel.Dock="Bottom" Rows="1" Margin="7">
+       <Button Click="GroupPicked" Content="Group" ToolTip="Ctrl+G" Padding="2,5"/>
+       <Button Click="RenameGroup" Content="Rename" Margin="3,0" Padding="2,5"/>
+       <Button Click="UngroupPicked" Content="Ungroup" ToolTip="Ctrl+Shift+G" Padding="2,5"/>
+      </UniformGrid>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="7,4">
+       <StackPanel Name="GroupRows"/>
+      </ScrollViewer>
+     </DockPanel>
+    </Border>
+    <Border x:Name="ColorPane" Width="205" Background="#202026" BorderBrush="#505058" BorderThickness="1" CornerRadius="5" PreviewMouseDown="RaisePane">
+      <DockPanel>
+       <DockPanel DockPanel.Dock="Top" Background="#18181E" Height="27">
+        <Button DockPanel.Dock="Right" Content="×" Tag="ColorPane" Click="TogglePane" Padding="8,1" Background="Transparent"/>
+        <TextBlock Text="Colors" Tag="ColorPane" FontSize="12" Foreground="#DCDCE4" Padding="9,5" Background="Transparent" Cursor="SizeAll" MouseLeftButtonDown="DragPane" MouseLeftButtonUp="DropPane" MouseMove="MovePane"/>
+       </DockPanel>
+       <DockPanel Margin="7"><DockPanel DockPanel.Dock="Top" Margin="0,0,0,5"><Button DockPanel.Dock="Right" Content="More ›" Name="MoreColor" Click="ExpandColors" Padding="6,3"/>
+<Button Name="Primary" Width="27" Height="25" Click="ColorSide" ToolTip="Primary color"/><Button Name="Secondary" Width="27" Height="25" Click="ColorSide" ToolTip="Secondary color" Margin="3,0"/>
+<Button Content="⇄" Click="SwapColors" Padding="5,2"/><Button Content="B/W" Click="ResetColors" Padding="3,2" Margin="3,0"/></DockPanel>
+<StackPanel DockPanel.Dock="Right" Name="Mixer" Visibility="Collapsed" Width="176" Margin="9,0,0,0"/>
+<DockPanel>
+ <UniformGrid DockPanel.Dock="Bottom" Name="Swatches" Columns="12" Height="48" Margin="0,6,0,0"/>
+ <Viewbox Stretch="Uniform">
+ <Canvas Width="134" Height="134" Name="Wheel" Background="Transparent" MouseDown="WheelStart" MouseMove="WheelDrag" MouseUp="WheelStop">
+  <Image Name="WheelArt" Width="134" Height="134"/>
+  <Ellipse Name="WheelDot" Width="9" Height="9" Stroke="Black" StrokeThickness="2" Fill="White" IsHitTestVisible="False"/>
+ </Canvas>
+ </Viewbox>
+</DockPanel></DockPanel>
+      </DockPanel>
+    </Border>
+    <Border x:Name="PropertyPane" Width="248" Background="#202026" BorderBrush="#505058" BorderThickness="1" CornerRadius="5" PreviewMouseDown="RaisePane">
+      <DockPanel>
+       <DockPanel DockPanel.Dock="Top" Background="#18181E" Height="27">
+        <Button DockPanel.Dock="Right" Content="×" Tag="PropertyPane" Click="TogglePane" Padding="8,1" Background="Transparent"/>
+        <TextBlock Text="Properties" Tag="PropertyPane" FontSize="12" Foreground="#DCDCE4" Padding="9,5" Background="Transparent" Cursor="SizeAll" MouseLeftButtonDown="DragPane" MouseLeftButtonUp="DropPane" MouseMove="MovePane"/>
+       </DockPanel>
+       <DockPanel Margin="7">
+<UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,6">
+ <Button Name="LayerTab" Content="Layer" Click="LayerSettingsClick" IsEnabled="False" Margin="0,0,2,0" Padding="5"/>
+ <Button Name="CanvasTab" Content="Canvas" Click="CanvasSettingsClick" Margin="2,0,0,0" Padding="5" Background="#673178"/>
+</UniformGrid>
+<Grid>
+<ScrollViewer Name="CanvasScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+<StackPanel Name="CanvasSettings">
+<TextBlock Text="CANVAS  /  1280 × 720" Style="{StaticResource Heading}"/>
+<TextBlock Text="Simulation resolution and aspect" Margin="0,8"/>
+<ComboBox Name="PreviewSize" SelectedIndex="1" Height="28"/>
+<CheckBox Content="5% safe area" Name="ShowSafe" Margin="0,10"/>
+<CheckBox Content="Show grid" IsChecked="{Binding IsChecked,ElementName=GridToggle,Mode=TwoWay}"/>
+<TextBlock Text="Grid spacing" Margin="0,8,0,3"/>
+<TextBox Text="{Binding Text,ElementName=GridSizeBox,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" LostKeyboardFocus="CommitView"/>
+<Button Content="{Binding Content,ElementName=SnapButton}" Click="SnapMenu" Margin="0,7"/>
+<Button Content="Choose background…" Click="ChangeBackgroundMenu_Click"/>
+<TextBlock Name="ReturnHint" Text="Select a layer to edit its properties." TextWrapping="Wrap" Margin="0,15" Foreground="#BEBACE"/>
+</StackPanel>
+</ScrollViewer>
+<ScrollViewer Name="LayerScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+<StackPanel x:Name="Inspector" Visibility="Collapsed">
+<StackPanel Name="Roles">
+<TextBlock Text="LAYER TYPE" Style="{StaticResource Heading}"/>
+<ComboBox Name="LayerKind" Height="28" Margin="0,4,0,6">
+ <ComboBoxItem Content="Placeholder (stock game)"/>
+ <ComboBoxItem Content="Element"/>
+ <ComboBoxItem Content="Static Image"/>
+ <ComboBoxItem Content="Editor only"/>
+</ComboBox>
+<TextBlock Text="ELEMENT" Style="{StaticResource Heading}"/>
+<ComboBox Name="RoleSearch" Foreground="White" IsEditable="True" IsTextSearchEnabled="False" Height="28" MaxDropDownHeight="340" Margin="0,4,0,6"/>
+       <TextBlock Name="RoleHint" Text="Add or select a PNG layer" FontSize="12" TextWrapping="Wrap" Foreground="#D4D1E4" Margin="0,0,0,6"/></StackPanel>
+<StackPanel Name="RoleOptions"/>
+<Button Content="Meter and fill settings..." Click="DisplayOptions" Margin="0,6,0,4" ToolTip="Use this layer's image as a radial or bar fill"/>
+      <CheckBox Name="PulseToggle" Visibility="Collapsed" Click="TogglePulse" Content="Ammo rarity pulse" Margin="0,6,0,8"/>
+      <Button Name="StateImages" Visibility="Collapsed" Click="ToggleSlots" Content="Assign images…" Margin="0,0,0,5" Background="#673178"/>
+      <Button Name="PerkOptions" Visibility="Collapsed" Click="EditPerks" Content="Perk layout…" Margin="0,0,0,5"/>
+<StackPanel Name="InlineSlots" Visibility="Collapsed"/>
+      <StackPanel Name="RoundPanel" Visibility="Collapsed" Margin="0,0,0,13">
+       <TextBlock Text="Lua element name" Margin="0,3"/>
+       <TextBox Name="RoundLuaName" TextChanged="RoundNameChanged" Margin="0,0,0,6"/>
+       <ComboBox Name="RoundStyle" Height="28" SelectionChanged="SetRoundMode" ToolTip="Round style">
+        <ComboBoxItem Content="Classic tallies"/>
+        <ComboBoxItem Content="Automatic digits"/>
+        <ComboBoxItem Content="Custom PNGs per round"/>
+       </ComboBox>
+       <DockPanel Margin="0,6">
+        <TextBox DockPanel.Dock="Right" Name="RoundNumber" Width="58" TextChanged="PreviewNumberChanged" LostKeyboardFocus="FinishRoundInput"/>
+        <TextBlock Text="Preview round" VerticalAlignment="Center"/>
+       </DockPanel>
+       <StackPanel Name="DigitOptions">
+        <Button Content="Load digit set…" Click="ChooseDigits" Background="#673178"/>
+        <TextBlock Text="Pick one file from sat_rnd_0.png to sat_rnd_9.png to load all ten." TextWrapping="Wrap" FontSize="12" Foreground="#C3BACD" Margin="0,4"/>
+        <Expander Header="Options" Foreground="White" Margin="0,4">
+         <StackPanel>
+          <Button Name="ResetDigits" Content="Restore built-in digits" Click="RestoreDigits" Margin="0,4"/>
+          <DockPanel Margin="0,4"><TextBox Name="TransitionMs" Width="58" DockPanel.Dock="Right" TextChanged="ChangeTransition" LostKeyboardFocus="FinishRoundInput"/><TextBlock Text="Transition (ms)" VerticalAlignment="Center"/></DockPanel>
+         </StackPanel>
+        </Expander>
+       </StackPanel>
+       <UniformGrid Name="Overrides" Columns="2"/>
+       <TextBlock Name="RoundHint" Foreground="#C3BACD" TextWrapping="Wrap" FontSize="12" Margin="0,5,0,0"/>
+      </StackPanel><Expander Header="Transform" Foreground="White" Margin="0,6" IsExpanded="True"><StackPanel Margin="2,6"><UniformGrid Columns="2" Name="TransformRows"/>      <TextBlock Name="Dimensions" Text="Select a layer" Foreground="#DBD8E7" Margin="0,0,0,10" TextWrapping="Wrap"/></StackPanel></Expander><Expander Header="Anchoring" Foreground="White" Margin="0,6" IsExpanded="False"><StackPanel Margin="2,6"><UniformGrid Columns="3" Name="AnchorGrid" Margin="22,4"/>      <TextBlock Text="One edge pins the layer. Neither centers it. Both stretch its container." TextWrapping="Wrap" Foreground="#C8C4D6" FontSize="11" Margin="0,5"/>
+      <TextBlock Text="ANCHORS  /  OFFSETS" Style="{StaticResource Heading}"/>
+      <DockPanel Margin="0,2"><TextBox x:Name="LeftOffsetTxtBox" DockPanel.Dock="Right" Width="76" IsReadOnly="True" Text="0" Foreground="#C7C2D7"/><CheckBox x:Name="LeftAnchorCheckBox" Content="Left" VerticalAlignment="Center" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked"/></DockPanel>
+      <DockPanel Margin="0,2"><TextBox x:Name="RightOffsetTxtBox" DockPanel.Dock="Right" Width="76" IsReadOnly="True" Text="0" Foreground="#C7C2D7"/><CheckBox x:Name="RightAnchorCheckBox" Content="Right" VerticalAlignment="Center" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked"/></DockPanel>
+      <DockPanel Margin="0,2"><TextBox x:Name="TopOffsetTxtBox" DockPanel.Dock="Right" Width="76" IsReadOnly="True" Text="0" Foreground="#C7C2D7"/><CheckBox x:Name="TopAnchorCheckBox" Content="Top" VerticalAlignment="Center" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked"/></DockPanel>
+      <DockPanel Margin="0,2"><TextBox x:Name="BottomOffsetTxtBox" DockPanel.Dock="Right" Width="76" IsReadOnly="True" Text="0" Foreground="#C7C2D7"/><CheckBox x:Name="BottomAnchorCheckBox" Content="Bottom" VerticalAlignment="Center" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked"/></DockPanel></StackPanel></Expander><Expander Header="Appearance" Foreground="White" Margin="0,6" IsExpanded="True"><StackPanel Margin="2,6">      <Button Name="ReplaceInline" Click="SwapPng" Content="Replace PNG..." Margin="0,0,0,5" ToolTip="Keep size, anchors and role. For rounds, replaces the current preview phase."/>      <DockPanel Margin="0,0,0,10">
+       <Button DockPanel.Dock="Right" Click="PickTint" ToolTip="Choose a color and enable Lua tint" Padding="6,5" Width="106"><StackPanel Orientation="Horizontal"><Border x:Name="HueBox" Width="14" Height="14" Margin="0,0,7,0"/><TextBlock Name="HueLabel" Text="Default"/></StackPanel></Button>
+       <CheckBox Name="TintCheck" Content="Lua tint" VerticalAlignment="Center" Checked="TintChanged" Unchecked="TintChanged"/>
+      </DockPanel>      <CheckBox Content="Text layer" x:Name="IsTextCheckBox" Checked="IsTextCheckBox_Checked" Unchecked="IsTextCheckBox_Checked" Margin="0,12,0,6"/>
+      <StackPanel Visibility="Collapsed" x:Name="HasTextPanel">
+       <TextBox x:Name="FontTextBox" TextChanged="FontTextBox_TextChanged"/>       <TextBlock Text="LEGACY BO3 FONT" Style="{StaticResource Heading}"/>
+       <ComboBox Height="28" x:Name="FontComboBox" SelectionChanged="FontComboBox_SelectionChanged"/>
+      </StackPanel></StackPanel></Expander><Expander Header="Animation" Foreground="White" Margin="0,6" IsExpanded="False"><StackPanel Margin="2,6">      <CheckBox x:Name="FadeCheck" Content="Fade out after display" Checked="ToggleTime" Unchecked="ToggleTime" Margin="0,8,0,5"/>
+      <StackPanel x:Name="TimingPanel" Visibility="Collapsed">
+       <UniformGrid Columns="2"><TextBlock Text="Hold (sec)"/><TextBlock Text="Fade (sec)"/><TextBox Margin="0,4,4,4" x:Name="HoldBox" TextChanged="TimingEdit" LostFocus="NormalizeTime"/><TextBox Margin="0,4,0,4" x:Name="DurationBox" TextChanged="TimingEdit" LostFocus="NormalizeTime"/></UniformGrid>
+       <Button Content="Center 100 px above middle" Click="CenterAbove" Margin="0,3,0,7"/>
+      </StackPanel></StackPanel></Expander><Expander Header="Advanced Lua" Foreground="White" Margin="0,6" IsExpanded="False"><StackPanel Margin="2,6">      <TextBlock Text="ELEMENT NAME" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+      <TextBox x:Name="ElementNameTxtBox" TextChanged="TextBox_TextChanged"/>
+      <TextBlock Text="IMAGE NAME" Style="{StaticResource Heading}"/>
+      <TextBox x:Name="ImageNameTxtBox" TextChanged="TextBox_TextChanged"/>      <Button Click="DisplayOptions" Content="Display and data source…" Margin="0,0,0,5"/><Button Content="Edit layer in Lua" Click="InspectCode" Margin="0,5"/>      <Button Visibility="Collapsed" Name="AssignStandard" Click="BindStandard" Content="Assign standard element  ▾" Margin="0,0,0,8"/></StackPanel></Expander></StackPanel></ScrollViewer></Grid>
+</DockPanel>
+      </DockPanel>
+    </Border>
+    <Border x:Name="HistoryPane" Width="205" Background="#202026" BorderBrush="#505058" BorderThickness="1" CornerRadius="5" PreviewMouseDown="RaisePane">
+      <DockPanel>
+       <DockPanel DockPanel.Dock="Top" Background="#18181E" Height="27">
+        <Button DockPanel.Dock="Right" Content="×" Tag="HistoryPane" Click="TogglePane" Padding="8,1" Background="Transparent"/>
+        <TextBlock Text="History" Tag="HistoryPane" FontSize="12" Foreground="#DCDCE4" Padding="9,5" Background="Transparent" Cursor="SizeAll" MouseLeftButtonDown="DragPane" MouseLeftButtonUp="DropPane" MouseMove="MovePane"/>
+       </DockPanel>
+       <DockPanel Margin="7"><ListBox Name="HistoryList" Background="#18181E" Foreground="White" BorderThickness="0" SelectionChanged="GoHistory"/></DockPanel>
+      </DockPanel>
+    </Border>
+   </Canvas>
+   </Grid>
+   </Grid>
+  </DockPanel>
+ </DockPanel>
 </Window>
